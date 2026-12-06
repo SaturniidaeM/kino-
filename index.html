@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кино «Орион» — учебное бронирование мест</title>
+  <meta name="description" content="Учебный сервис бронирования: выберите сеанс, места на схеме зала и оформите демонстрационный билет.">
+  <meta name="theme-color" content="#17100e">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMTcxMDBlIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk5NTNjIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIzIiBmaWxsPSIjYzk5NTNjIi8+PC9zdmc+">
+  <script src="data.js" defer></script>
+  <script src="storage.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к выбору мест</a>
+
+  <header class="masthead">
+    <div class="masthead__bulbs" aria-hidden="true"></div>
+    <div class="masthead__inner">
+      <p class="masthead__kicker">Классика немого кино · сеансы с тапером</p>
+      <h1 class="masthead__title"><span class="masthead__title-small">Кино</span> «Орион»</h1>
+      <p class="masthead__lead">
+        Выберите сеанс и места на схеме зала — стоимость посчитается сразу,
+        а учебный билет сохранится в этом браузере.
+      </p>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="sessions" aria-labelledby="sessions-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="sessions-title">Программа</h2>
+          <p class="section-note">Сеанс и категория мест работают как фильтры: схема и список показывают один и тот же зал.</p>
+        </div>
+      </div>
+
+      <div class="sessions__grid" id="session-list" role="group" aria-label="Выберите сеанс"></div>
+
+      <div class="filters">
+        <div class="field filters__field">
+          <label class="field__label" for="category-filter">Категория мест</label>
+          <select class="field__control" id="category-filter"></select>
+        </div>
+        <button class="btn btn--ghost" id="reset-filters" type="button">Сбросить фильтры</button>
+        <p class="filters__count" id="free-count" role="status" aria-live="polite"></p>
+      </div>
+      <p class="filter-notice" id="filter-notice" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <div class="booking-layout">
+      <section class="hall-panel" aria-labelledby="hall-title">
+        <div class="section-head section-head--compact">
+          <div>
+            <h2 class="section-title section-title--light" id="hall-title">Схема зала</h2>
+            <p class="section-note section-note--light">Нажмите свободное место, чтобы выбрать его.</p>
+          </div>
+        </div>
+
+        <div class="screen" aria-hidden="true"><span>Экран</span></div>
+
+        <div class="hall" id="hall" role="group" aria-label="Схема зала"></div>
+
+        <ul class="legend" aria-label="Обозначения мест">
+          <li class="legend__item">
+            <span class="legend__seat" aria-hidden="true"></span>
+            Свободно
+          </li>
+          <li class="legend__item">
+            <span class="legend__seat legend__seat--selected" aria-hidden="true">✓</span>
+            Выбрано
+          </li>
+          <li class="legend__item">
+            <span class="legend__seat legend__seat--occupied" aria-hidden="true">×</span>
+            Занято
+          </li>
+        </ul>
+
+        <p class="hall-note" id="hall-note"></p>
+      </section>
+
+      <aside class="order-panel" aria-labelledby="order-title">
+        <h2 class="order-panel__title" id="order-title">Ваш заказ</h2>
+        <p class="order-panel__session" id="order-session"></p>
+
+        <p class="order-panel__empty" id="order-empty">Места не выбраны. Нажмите на свободное кресло на схеме или в списке.</p>
+        <div class="order-seats" id="order-seats"></div>
+        <dl class="order-summary" id="order-summary"></dl>
+
+        <form class="order-form" id="order-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="viewer-name">Имя зрителя</label>
+            <input
+              class="field__control"
+              id="viewer-name"
+              name="viewer"
+              type="text"
+              maxlength="40"
+              autocomplete="name"
+              placeholder="Например, Анна"
+              aria-describedby="name-error"
+            >
+            <p class="field-error" id="name-error" role="alert" hidden></p>
+          </div>
+
+          <p class="field-error field-error--seats" id="seats-error" role="alert" hidden></p>
+
+          <button class="btn btn--primary order-form__submit" id="confirm-btn" type="submit">
+            Подтвердить билет
+          </button>
+          <p class="order-form__hint">Оплата не нужна: это учебная бронь.</p>
+        </form>
+
+        <p class="order-panel__status" id="order-status" role="status" aria-live="polite" hidden></p>
+      </aside>
+
+      <section class="seat-list-panel" aria-labelledby="seat-list-title">
+        <div class="section-head section-head--compact">
+          <div>
+            <h2 class="section-title" id="seat-list-title">Список мест</h2>
+            <p class="section-note">Те же места — удобно выбирать с клавиатуры.</p>
+          </div>
+        </div>
+
+        <div class="seat-list" id="seat-list"></div>
+      </section>
+    </div>
+
+    <section class="bookings" aria-labelledby="bookings-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="bookings-title" tabindex="-1">Мои билеты</h2>
+          <p class="section-note" id="bookings-count">Пока ни одного билета</p>
+        </div>
+        <button class="btn btn--ghost btn--small" id="reset-bookings" type="button">
+          Сбросить мои билеты
+        </button>
+      </div>
+
+      <p class="storage-message" id="storage-message" role="alert" hidden></p>
+
+      <div class="bookings__list" id="bookings-list"></div>
+      <p class="bookings__empty" id="bookings-empty">
+        Здесь появятся ваши учебные билеты. Выберите места и подтвердите заказ.
+      </p>
+
+      <p class="bookings__note">Учебное демо: бронирования сохраняются только в этом браузере.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__text">
+      Кинотеатр «Орион» — вымышленная площадка для учебной практики.
+      В программе — общедоступные немые фильмы 1920-х годов.
+    </p>
+    <p class="footer__text footer__text--accent">Никаких платежей, регистрации и реальных билетов.</p>
+  </footer>
+
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+  <noscript>
+    <p class="noscript">Для выбора мест и брони нужен JavaScript — включите его в браузере.</p>
+  </noscript>
+</body>
+</html>
